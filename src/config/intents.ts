@@ -20,6 +20,7 @@
 import type { ComponentType } from 'react';
 
 // <custom:intent-imports>
+import { IconCalendarPlus, IconCircleCheck, IconCalendarEvent, IconBeach, IconFileInvoice, IconCamera } from '@tabler/icons-react';
 // </custom:intent-imports>
 
 export interface IntentLink {
@@ -42,6 +43,12 @@ export interface IntentLink {
 
 export const INTENTS: IntentLink[] = [
   // <custom:intents>
+  { path: '/intents/buchung-anlegen', label: { de: 'Buchung anlegen', en: 'Create booking' }, icon: IconCalendarPlus, description: 'Person vorläufig oder fest auf ein Projekt buchen' },
+  { path: '/intents/buchung-bestaetigen', label: { de: 'Buchung bestätigen oder stornieren', en: 'Confirm or cancel booking' }, icon: IconCircleCheck, description: 'Vorläufige Buchung auf fest stellen oder stornieren' },
+  { path: '/intents/buchung-aendern', label: { de: 'Buchung ändern, teilen oder umbuchen', en: 'Change, split or reassign booking' }, icon: IconCalendarEvent, description: 'Konflikte beheben: Stunden, Zeitraum oder Person ändern, Buchung teilen' },
+  { path: '/intents/abwesenheit-erfassen', label: { de: 'Abwesenheit erfassen', en: 'Record absence' }, icon: IconBeach, description: 'Urlaub, Krankheit oder Schulung einer Person eintragen' },
+  { path: '/intents/rechnung-erfassen', label: { de: 'Rechnung und Zahlung erfassen', en: 'Record invoice and payment' }, icon: IconFileInvoice, description: 'Rechnung zu einem Projekt und Zahlungseingänge erfassen' },
+  { path: '/intents/planstand-festhalten', label: { de: 'Planstand festhalten', en: 'Freeze plan snapshot' }, icon: IconCamera, description: 'Plan zum Stichtag je Person und Projekt festhalten' },
   // </custom:intents>
 ];
 
@@ -52,7 +59,7 @@ export const INTENTS: IntentLink[] = [
  * purpose — a scaffold update resets it to false (self-healing if Phase 2
  * never ran).
  */
-export const INTENTS_PENDING = true;
+export const INTENTS_PENDING = false;
 
 /**
  * When the Phase-1 bundle was deployed (ISO, set by the service together with

@@ -57,6 +57,21 @@ export type MessageFieldKey<E extends EntityKey> = E extends keyof MessageFields
 
 export const REQUIRED_MESSAGES: { [E in EntityKey]?: Partial<Record<MessageFieldKey<E>, string>> } = {
   // <custom:messages>
+  teams: { team_name: "Bitte den Teamnamen eingeben." },
+  mitarbeitende: { vorname: "Bitte den Vornamen eingeben.", nachname: "Bitte den Nachnamen eingeben.", team: "Bitte ein Team auswählen.", erfahrungsstufe: "Bitte die Erfahrungsstufe wählen.", rolle: "Bitte eine Rolle wählen." },
+  arbeitszeitkalender: { mitarbeiter: "Bitte eine Person auswählen.", gueltig_ab: "Bitte das Gültigkeitsdatum wählen." },
+  projektquoten: { mitarbeiter: "Bitte eine Person auswählen.", quote_prozent: "Bitte die Projektquote in Prozent eingeben.", gueltig_von: "Bitte den Beginn der Gültigkeit wählen." },
+  abwesenheiten: { mitarbeiter: "Bitte eine Person auswählen.", art: "Bitte die Art der Abwesenheit wählen.", von: "Bitte den ersten Abwesenheitstag wählen.", bis: "Bitte den letzten Abwesenheitstag wählen." },
+  feiertage: { datum: "Bitte das Datum wählen.", bezeichnung: "Bitte die Bezeichnung eingeben." },
+  kunden: { firmenname: "Bitte den Firmennamen eingeben." },
+  projekte: { bezeichnung: "Bitte die Projektbezeichnung eingeben.", projektart: "Bitte die Projektart wählen." },
+  wechselkurse: { von_waehrung: "Bitte die Ausgangswährung eingeben.", berichtswaehrung: "Bitte die Berichtswährung eingeben.", kurs: "Bitte den Wechselkurs eingeben.", stichtag: "Bitte den Stichtag wählen." },
+  buchungen: { mitarbeiter: "Bitte eine Person auswählen.", projekt: "Bitte ein Projekt auswählen.", von: "Bitte den Start der Buchung wählen.", bis: "Bitte das Ende der Buchung wählen.", gesamtstunden: "Bitte die Gesamtstunden eingeben.", verbindlichkeit: "Bitte vorläufig oder fest wählen." },
+  tagesverteilung: { buchung: "Bitte eine Buchung auswählen.", tag: "Bitte den Tag wählen.", stunden: "Bitte die Stunden eingeben." },
+  rechnungen: { projekt: "Bitte ein Projekt auswählen.", rechnungsnummer: "Bitte die Rechnungsnummer eingeben.", rechnungsdatum: "Bitte das Rechnungsdatum wählen.", betrag: "Bitte den Rechnungsbetrag eingeben." },
+  zahlungseingaenge: { rechnung: "Bitte eine Rechnung auswählen.", zahlungsdatum: "Bitte das Zahlungsdatum wählen.", betrag: "Bitte den gezahlten Betrag eingeben." },
+  ist_leistungen: { mitarbeiter: "Bitte eine Person auswählen.", projekt: "Bitte ein Projekt auswählen.", leistungsdatum: "Bitte das Leistungsdatum wählen." },
+  planstaende: { stichtag: "Bitte den Stichtag wählen." },
   // </custom:messages>
 };
 

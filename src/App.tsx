@@ -19,6 +19,13 @@ const IntentFields = lazy(() => import('@/pages/IntentFields'));
 const IntentsAdmin = lazy(() => import('@/pages/IntentsAdmin'));
 const AppMap = lazy(() => import('@/pages/AppMap'));
 // <custom:imports>
+const IntentBuchungAnlegenPage = lazy(() => import('@/pages/intents/BuchungAnlegenPage'));
+import { DashboardSkeleton } from '@/components/DashboardStates';
+const IntentBuchungBestaetigenPage = lazy(() => import('@/pages/intents/BuchungBestaetigenPage'));
+const IntentBuchungAendernPage = lazy(() => import('@/pages/intents/BuchungAendernPage'));
+const IntentAbwesenheitErfassenPage = lazy(() => import('@/pages/intents/AbwesenheitErfassenPage'));
+const IntentRechnungErfassenPage = lazy(() => import('@/pages/intents/RechnungErfassenPage'));
+const IntentPlanstandFesthaltenPage = lazy(() => import('@/pages/intents/PlanstandFesthaltenPage'));
 // </custom:imports>
 
 // Lazy: public pages live outside <Layout> and only load on /#/public/:slug —
@@ -108,6 +115,12 @@ export default function App() {
                 <Route path="verwaltung/oeffentliche-seiten" element={<PublicPagesAdmin />} />
                 <Route path="verwaltung/oeffentliche-seiten/:slug/felder" element={<PublicPageFields />} />
                 {/* <custom:routes> */}
+                <Route path="intents/buchung-anlegen" element={<Suspense fallback={<DashboardSkeleton />}><IntentBuchungAnlegenPage /></Suspense>} />
+                <Route path="intents/buchung-bestaetigen" element={<Suspense fallback={<DashboardSkeleton />}><IntentBuchungBestaetigenPage /></Suspense>} />
+                <Route path="intents/buchung-aendern" element={<Suspense fallback={<DashboardSkeleton />}><IntentBuchungAendernPage /></Suspense>} />
+                <Route path="intents/abwesenheit-erfassen" element={<Suspense fallback={<DashboardSkeleton />}><IntentAbwesenheitErfassenPage /></Suspense>} />
+                <Route path="intents/rechnung-erfassen" element={<Suspense fallback={<DashboardSkeleton />}><IntentRechnungErfassenPage /></Suspense>} />
+                <Route path="intents/planstand-festhalten" element={<Suspense fallback={<DashboardSkeleton />}><IntentPlanstandFesthaltenPage /></Suspense>} />
                 {/* </custom:routes> */}
                 {/* An unknown hash (a bookmark from before a rebuild renamed the
                     flows, a mistyped link) must not be a blank page. */}
