@@ -1,0 +1,463 @@
+{
+  "version": 1,
+  "language": "de",
+  "understanding": {
+    "summary": "Dispo ist eine Anwendung für IT-Serviceunternehmen, die Mitarbeitende auf Kundenprojekte verteilt und aus dem Einsatzplan die erwarteten Zahlungseingänge ableitet. Disposition bucht Personen vorläufig oder fest auf Projekte, mehrtägige Buchungen verteilen ihre Gesamtstunden auf die Arbeitstage, die Tagesverteilung bleibt änderbar. Auslastung und noch buchbare Projektstunden werden getrennt aus Arbeitszeitkalender, Feiertagen, Abwesenheiten und Projektquote berechnet; Konflikte (Überschreitung, Abwesenheit, Einsatz außerhalb der Projektlaufzeit) erscheinen in einer eigenen Liste. Finance sieht Leistungswert, Rechnungen und erwartete Zahlungseingänge je Woche oder Monat mit Zahlungsziel und Erfahrungsabweichung, in Originalwährung und Berichtswährung, und kann Planstände zum Stichtag festhalten und mit Ist-Leistungen vergleichen. Echtzeit-Anzeige, Mandantentrennung und Zwei-Faktor-Anmeldung übernimmt die Plattform bzw. sind offene Punkte.",
+    "outside_users": [],
+    "roles": [
+      "Disposition (Planner)",
+      "Teamleitung (Team Lead)",
+      "Geschäftsführung",
+      "Finance",
+      "Admin"
+    ],
+    "main_tasks": [
+      "Buchung vorläufig anlegen",
+      "Buchung auf fest stellen oder stornieren",
+      "Abwesenheit erfassen",
+      "Projekt mit Konditionen anlegen",
+      "Rechnung und Zahlungseingang erfassen",
+      "Planstand zum Stichtag festhalten",
+      "Ist-Leistungen melden"
+    ],
+    "platform_roles": [
+      {
+        "persona": "Disposition (Planner)",
+        "role": "datenverarbeitung",
+        "apps": [
+          "buchungen",
+          "tagesverteilung",
+          "abwesenheiten",
+          "mitarbeitende",
+          "projekte",
+          "arbeitszeitkalender",
+          "projektquoten",
+          "teams",
+          "feiertage"
+        ]
+      },
+      {
+        "persona": "Teamleitung (Team Lead)",
+        "role": "standard",
+        "apps": [
+          "buchungen",
+          "tagesverteilung",
+          "abwesenheiten",
+          "mitarbeitende",
+          "projekte",
+          "teams"
+        ]
+      },
+      {
+        "persona": "Geschäftsführung",
+        "role": "minimal",
+        "apps": [
+          "buchungen",
+          "mitarbeitende",
+          "projekte",
+          "teams",
+          "rechnungen",
+          "zahlungseingaenge",
+          "planstaende"
+        ]
+      },
+      {
+        "persona": "Finance",
+        "role": "datenverarbeitung",
+        "apps": [
+          "kunden",
+          "projekte",
+          "wechselkurse",
+          "rechnungen",
+          "zahlungseingaenge",
+          "ist_leistungen",
+          "planstaende",
+          "buchungen",
+          "mitarbeitende"
+        ]
+      },
+      {
+        "persona": "Admin",
+        "role": "administrator",
+        "apps": [
+          "teams",
+          "mitarbeitende",
+          "arbeitszeitkalender",
+          "projektquoten",
+          "abwesenheiten",
+          "feiertage",
+          "kunden",
+          "projekte",
+          "wechselkurse",
+          "buchungen",
+          "tagesverteilung",
+          "rechnungen",
+          "zahlungseingaenge",
+          "ist_leistungen",
+          "planstaende"
+        ]
+      }
+    ],
+    "wish_kind": "spec",
+    "wish_signals": [
+      "long"
+    ]
+  },
+  "flows": [
+    {
+      "slug": "buchung-anlegen",
+      "label": {
+        "de": "Buchung anlegen",
+        "en": "Create booking"
+      },
+      "description": "Disposition bucht eine Person vorläufig oder fest auf ein Projekt; mehrtägige Buchungen verteilen das Gesamtkontingent auf die Arbeitstage.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "mitarbeiter": "picked",
+            "projekt": "picked",
+            "von": "user",
+            "bis": "user",
+            "gesamtstunden": "user",
+            "verbindlichkeit": "user",
+            "leistungsart": "user",
+            "bemerkung": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "tagesverteilung",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "buchung": "picked",
+            "tag": "derived:computed:Arbeitstage des Zeitraums laut Arbeitszeitkalender ohne Feiertage und Abwesenheiten",
+            "stunden": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `buchung-anlegen` — Buchung anlegen\nDisposition bucht eine Person vorläufig oder fest auf ein Projekt; mehrtägige Buchungen verteilen das Gesamtkontingent auf die Arbeitstage.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBuchungAnlegenFlow } from '@/lib/journey/flows/BuchungAnlegen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: mitarbeiter, projekt, buchung), `initial`, `messages`, and `compute` — REQUIRED, the plan leaves these rules to you: tag. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Person wählen (mit Team und Erfahrungsstufe, vorbelegt aus der Plantafel)\n2. Projekt wählen\n3. Zeitraum und Gesamtstunden eingeben\n4. Verbindlichkeit und Leistungsart wählen\n5. Tagesverteilung auf die Arbeitstage prüfen und bei Bedarf ändern\n6. Auswirkung auf Auslastung und Reststunden ansehen und speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `buchungen`:\n    - `mitarbeiter`: from the record the user picks in this flow\n    - `projekt`: from the record the user picks in this flow\n    - `von`: the user enters it (bind it through the layer: form.field/…)\n    - `bis`: the user enters it (bind it through the layer: form.field/…)\n    - `gesamtstunden`: the user enters it (bind it through the layer: form.field/…)\n    - `verbindlichkeit`: the user enters it (bind it through the layer: form.field/…)\n    - `leistungsart`: the user enters it (bind it through the layer: form.field/…)\n    - `bemerkung`: the user enters it (bind it through the layer: form.field/…)\n- creates `tagesverteilung` — SEVERAL per run: `flow.lists.tagesverteilung` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.tagesverteilung}>` on their own step; the plan creates one record per entry:\n    - `buchung`: from the record the user picks in this flow\n    - `tag`: derived (computed)\n    - `stunden`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `mitarbeitende` columns vorname, nachname, team, erfahrungsstufe\n- `projekte` columns bezeichnung, projektart, kunde, laufzeit_von, laufzeit_bis\n\n## Checks BEFORE the write (block the submit with the message when they fail)\n- required_context (field=`buchungen.projekt`) — message: „Bitte zuerst Person und Projekt wählen.“\n\n## Narrow these picks (the plan has no filter for them — J-3)\n- `buchung` picks `buchungen`, but the plan calls 'verbindlichkeit' its status field: pass `where: { buchung: r => … }` to the hook so the step offers only the records that belong here (the open ones, the ones of the picked parent) — never every record of every state\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Vorläufig anlegen“ sets verbindlichkeit=vorlaeufig; „Fest anlegen“ sets verbindlichkeit=fest\n- shows: `buchungen.mitarbeiter`, `buchungen.projekt`, `buchungen.von`, `buchungen.bis`, `buchungen.gesamtstunden`, `buchungen.verbindlichkeit`\n- next flows to offer: `buchung-bestaetigen`\n\n## Never write these — another flow or a tool owns them\n- `abwesenheiten.mitarbeiter` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.art` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.von` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.bis` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.stunden_pro_tag` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.bemerkung` (owner: intent `abwesenheit-erfassen`)\n- `rechnungen.projekt` (owner: intent `rechnung-erfassen`)\n- `rechnungen.kunde` (owner: intent `rechnung-erfassen`)\n- `rechnungen.rechnungsnummer` (owner: intent `rechnung-erfassen`)\n- `rechnungen.rechnungsdatum` (owner: intent `rechnung-erfassen`)\n- `rechnungen.faelligkeitsdatum` (owner: intent `rechnung-erfassen`)\n- `rechnungen.betrag` (owner: intent `rechnung-erfassen`)\n- `rechnungen.waehrung` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.rechnung` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.zahlungsdatum` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.betrag` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.waehrung` (owner: intent `rechnung-erfassen`)\n- `planstaende.stichtag` (owner: intent `planstand-festhalten`)\n- `planstaende.bezeichnung` (owner: intent `planstand-festhalten`)\n- `planstaende.mitarbeiter` (owner: intent `planstand-festhalten`)\n- `planstaende.projekt` (owner: intent `planstand-festhalten`)\n- `planstaende.zeitraum_von` (owner: intent `planstand-festhalten`)\n- `planstaende.zeitraum_bis` (owner: intent `planstand-festhalten`)\n- `planstaende.plan_stunden` (owner: intent `planstand-festhalten`)\n- `planstaende.plan_betrag` (owner: intent `planstand-festhalten`)\n- `rechnungen.status` (owner: tool `rechnungsstatus-setzen`)\n- `kunden.erfahrungsabweichung_tage` (owner: tool `erfahrungsabweichung-vorschlagen`)\n- `kunden.begruendung` (owner: tool `erfahrungsabweichung-vorschlagen`)\n"
+    },
+    {
+      "slug": "buchung-bestaetigen",
+      "label": {
+        "de": "Buchung bestätigen oder stornieren",
+        "en": "Confirm or cancel booking"
+      },
+      "description": "Eine vorläufige Buchung wird nach Zusage des Kunden auf fest gestellt oder storniert; es ändert sich die Buchung selbst.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "verbindlichkeit": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `buchung-bestaetigen` — Buchung bestätigen oder stornieren\nEine vorläufige Buchung wird nach Zusage des Kunden auf fest gestellt oder storniert; es ändert sich die Buchung selbst.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBuchungBestaetigenFlow } from '@/lib/journey/flows/BuchungBestaetigen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `buchungen`: `{...flow.picks.buchungen.select} {...flow.pick('buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Vorläufige Buchung wählen\n2. Auswirkung auf Auslastung ansehen\n3. Auf fest stellen oder stornieren\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `buchungen`:\n    - `verbindlichkeit`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `buchungen` columns mitarbeiter, projekt, von, bis, gesamtstunden, verbindlichkeit\n\n## Success page\n- the review ends with ONE button per way to finish — spread `variants={flow.actions}` onto <SummaryStep>, never write your own confirm buttons: „Auf fest stellen“ sets verbindlichkeit=fest; „Stornieren“ sets verbindlichkeit=storniert\n- the success page offers the way back — `undo={flow.undo}` on <SuccessStep>: „Zurück auf vorläufig“ sets verbindlichkeit=vorlaeufig\n- shows: `buchungen.verbindlichkeit`\n\n## Never write these — another flow or a tool owns them\n- `buchungen.mitarbeiter` (owner: intent `buchung-anlegen`)\n- `buchungen.projekt` (owner: intent `buchung-anlegen`)\n- `buchungen.von` (owner: intent `buchung-anlegen`)\n- `buchungen.bis` (owner: intent `buchung-anlegen`)\n- `buchungen.gesamtstunden` (owner: intent `buchung-anlegen`)\n- `buchungen.leistungsart` (owner: intent `buchung-anlegen`)\n- `buchungen.bemerkung` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.buchung` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.tag` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.stunden` (owner: intent `buchung-anlegen`)\n- `abwesenheiten.mitarbeiter` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.art` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.von` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.bis` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.stunden_pro_tag` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.bemerkung` (owner: intent `abwesenheit-erfassen`)\n- `rechnungen.projekt` (owner: intent `rechnung-erfassen`)\n- `rechnungen.kunde` (owner: intent `rechnung-erfassen`)\n- `rechnungen.rechnungsnummer` (owner: intent `rechnung-erfassen`)\n- `rechnungen.rechnungsdatum` (owner: intent `rechnung-erfassen`)\n- `rechnungen.faelligkeitsdatum` (owner: intent `rechnung-erfassen`)\n- `rechnungen.betrag` (owner: intent `rechnung-erfassen`)\n- `rechnungen.waehrung` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.rechnung` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.zahlungsdatum` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.betrag` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.waehrung` (owner: intent `rechnung-erfassen`)\n- `planstaende.stichtag` (owner: intent `planstand-festhalten`)\n- `planstaende.bezeichnung` (owner: intent `planstand-festhalten`)\n- `planstaende.mitarbeiter` (owner: intent `planstand-festhalten`)\n- `planstaende.projekt` (owner: intent `planstand-festhalten`)\n- `planstaende.zeitraum_von` (owner: intent `planstand-festhalten`)\n- `planstaende.zeitraum_bis` (owner: intent `planstand-festhalten`)\n- `planstaende.plan_stunden` (owner: intent `planstand-festhalten`)\n- `planstaende.plan_betrag` (owner: intent `planstand-festhalten`)\n- `rechnungen.status` (owner: tool `rechnungsstatus-setzen`)\n- `kunden.erfahrungsabweichung_tage` (owner: tool `erfahrungsabweichung-vorschlagen`)\n- `kunden.begruendung` (owner: tool `erfahrungsabweichung-vorschlagen`)\n"
+    },
+    {
+      "slug": "buchung-aendern",
+      "label": {
+        "de": "Buchung ändern, teilen oder umbuchen",
+        "en": "Change, split or reassign booking"
+      },
+      "description": "Konflikte beheben: Stunden oder Zeitraum ändern, einer anderen Person zuweisen oder die Buchung teilen.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "buchungen",
+          "op": "update",
+          "when": "always",
+          "fields": {
+            "mitarbeiter": "picked",
+            "von": "user",
+            "bis": "user",
+            "gesamtstunden": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "buchungen",
+          "op": "create",
+          "when": "optional",
+          "fields": {
+            "mitarbeiter": "picked",
+            "projekt": "user:from_pick:buchungen.projekt",
+            "von": "user",
+            "bis": "user",
+            "gesamtstunden": "user",
+            "verbindlichkeit": "user:from_pick:buchungen.verbindlichkeit"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "tagesverteilung",
+          "op": "update",
+          "when": "optional",
+          "fields": {
+            "tag": "user",
+            "stunden": "user"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `buchung-aendern` — Buchung ändern, teilen oder umbuchen\nKonflikte beheben: Stunden oder Zeitraum ändern, einer anderen Person zuweisen oder die Buchung teilen.\n\n## Your hook — import it, never rebuild what it owns\n`import { useBuchungAendernFlow } from '@/lib/journey/flows/BuchungAendern';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: mitarbeiter, mitarbeiter), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. This flow CHANGES a record of `buchungen`: `{...flow.picks.buchungen.select} {...flow.pick('buchungen')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. This flow CHANGES a record of `tagesverteilung`: `{...flow.picks.tagesverteilung.select} {...flow.pick('tagesverteilung')}` picks it, the hook prefills the form with its current values and updates THAT record — never a create step, never a list from useDashboardData. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Betroffene Buchung wählen\n2. Stunden, Zeitraum oder Person ändern\n3. Teilbuchung für den abgetrennten Zeitraum anlegen, falls geteilt wird\n4. Tagesverteilung anpassen und speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- updates `buchungen`:\n    - `mitarbeiter`: from the record the user picks in this flow\n    - `von`: the user enters it (bind it through the layer: form.field/…)\n    - `bis`: the user enters it (bind it through the layer: form.field/…)\n    - `gesamtstunden`: the user enters it (bind it through the layer: form.field/…)\n- creates `buchungen` (only when the flow needs it):\n    - `mitarbeiter`: from the record the user picks in this flow\n    - `projekt`: prefilled from the picked record's `buchungen.projekt` by the hook (a path follows each reference), the user may change it — bind it, never set it yourself\n    - `von`: the user enters it (bind it through the layer: form.field/…)\n    - `bis`: the user enters it (bind it through the layer: form.field/…)\n    - `gesamtstunden`: the user enters it (bind it through the layer: form.field/…)\n    - `verbindlichkeit`: prefilled from the picked record's `buchungen.verbindlichkeit` by the hook (a path follows each reference), the user may change it — bind it, never set it yourself\n- updates `tagesverteilung` (only when the flow needs it):\n    - `tag`: the user enters it (bind it through the layer: form.field/…)\n    - `stunden`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `buchungen` columns mitarbeiter, projekt, von, bis, gesamtstunden, verbindlichkeit\n- `mitarbeitende` columns vorname, nachname, team, erfahrungsstufe\n\n## Checks BEFORE the write (block the submit with the message when they fail)\n- no_overlap (from=`buchungen.von`, to=`buchungen.bis`, resource=`buchungen.mitarbeiter`, status=`buchungen.verbindlichkeit`, free=`storniert`) — message: „Die Person ist im Zeitraum bereits gebucht. Es entsteht ein Konflikt.“\n\n## Success page\n- shows: `buchungen.von`, `buchungen.bis`, `buchungen.gesamtstunden`\n\n## Never write these — another flow or a tool owns them\n- `buchungen.leistungsart` (owner: intent `buchung-anlegen`)\n- `buchungen.bemerkung` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.buchung` (owner: intent `buchung-anlegen`)\n- `abwesenheiten.mitarbeiter` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.art` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.von` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.bis` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.stunden_pro_tag` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.bemerkung` (owner: intent `abwesenheit-erfassen`)\n- `rechnungen.projekt` (owner: intent `rechnung-erfassen`)\n- `rechnungen.kunde` (owner: intent `rechnung-erfassen`)\n- `rechnungen.rechnungsnummer` (owner: intent `rechnung-erfassen`)\n- `rechnungen.rechnungsdatum` (owner: intent `rechnung-erfassen`)\n- `rechnungen.faelligkeitsdatum` (owner: intent `rechnung-erfassen`)\n- `rechnungen.betrag` (owner: intent `rechnung-erfassen`)\n- `rechnungen.waehrung` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.rechnung` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.zahlungsdatum` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.betrag` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.waehrung` (owner: intent `rechnung-erfassen`)\n- `planstaende.stichtag` (owner: intent `planstand-festhalten`)\n- `planstaende.bezeichnung` (owner: intent `planstand-festhalten`)\n- `planstaende.mitarbeiter` (owner: intent `planstand-festhalten`)\n- `planstaende.projekt` (owner: intent `planstand-festhalten`)\n- `planstaende.zeitraum_von` (owner: intent `planstand-festhalten`)\n- `planstaende.zeitraum_bis` (owner: intent `planstand-festhalten`)\n- `planstaende.plan_stunden` (owner: intent `planstand-festhalten`)\n- `planstaende.plan_betrag` (owner: intent `planstand-festhalten`)\n- `rechnungen.status` (owner: tool `rechnungsstatus-setzen`)\n- `kunden.erfahrungsabweichung_tage` (owner: tool `erfahrungsabweichung-vorschlagen`)\n- `kunden.begruendung` (owner: tool `erfahrungsabweichung-vorschlagen`)\n"
+    },
+    {
+      "slug": "abwesenheit-erfassen",
+      "label": {
+        "de": "Abwesenheit erfassen",
+        "en": "Record absence"
+      },
+      "description": "Urlaub, Krankheit oder Schulung einer Person eintragen; bestehende Buchungen im Zeitraum erscheinen als Konflikt.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "abwesenheiten",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "mitarbeiter": "picked",
+            "art": "user",
+            "von": "user",
+            "bis": "user",
+            "stunden_pro_tag": "user",
+            "bemerkung": "user"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `abwesenheit-erfassen` — Abwesenheit erfassen\nUrlaub, Krankheit oder Schulung einer Person eintragen; bestehende Buchungen im Zeitraum erscheinen als Konflikt.\n\n## Your hook — import it, never rebuild what it owns\n`import { useAbwesenheitErfassenFlow } from '@/lib/journey/flows/AbwesenheitErfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: mitarbeiter), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Person wählen\n2. Art und Zeitraum eingeben\n3. Bei Teilabwesenheit Stunden pro Tag angeben\n4. Speichern\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `abwesenheiten`:\n    - `mitarbeiter`: from the record the user picks in this flow\n    - `art`: the user enters it (bind it through the layer: form.field/…)\n    - `von`: the user enters it (bind it through the layer: form.field/…)\n    - `bis`: the user enters it (bind it through the layer: form.field/…)\n    - `stunden_pro_tag`: the user enters it (bind it through the layer: form.field/…)\n    - `bemerkung`: the user enters it (bind it through the layer: form.field/…)\n\n## Reads\n- `mitarbeitende` columns vorname, nachname, team\n\n## Success page\n- shows: `abwesenheiten.mitarbeiter`, `abwesenheiten.von`, `abwesenheiten.bis`\n\n## Never write these — another flow or a tool owns them\n- `buchungen.mitarbeiter` (owner: intent `buchung-anlegen`)\n- `buchungen.projekt` (owner: intent `buchung-anlegen`)\n- `buchungen.von` (owner: intent `buchung-anlegen`)\n- `buchungen.bis` (owner: intent `buchung-anlegen`)\n- `buchungen.gesamtstunden` (owner: intent `buchung-anlegen`)\n- `buchungen.verbindlichkeit` (owner: intent `buchung-anlegen`)\n- `buchungen.leistungsart` (owner: intent `buchung-anlegen`)\n- `buchungen.bemerkung` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.buchung` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.tag` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.stunden` (owner: intent `buchung-anlegen`)\n- `rechnungen.projekt` (owner: intent `rechnung-erfassen`)\n- `rechnungen.kunde` (owner: intent `rechnung-erfassen`)\n- `rechnungen.rechnungsnummer` (owner: intent `rechnung-erfassen`)\n- `rechnungen.rechnungsdatum` (owner: intent `rechnung-erfassen`)\n- `rechnungen.faelligkeitsdatum` (owner: intent `rechnung-erfassen`)\n- `rechnungen.betrag` (owner: intent `rechnung-erfassen`)\n- `rechnungen.waehrung` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.rechnung` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.zahlungsdatum` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.betrag` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.waehrung` (owner: intent `rechnung-erfassen`)\n- `planstaende.stichtag` (owner: intent `planstand-festhalten`)\n- `planstaende.bezeichnung` (owner: intent `planstand-festhalten`)\n- `planstaende.mitarbeiter` (owner: intent `planstand-festhalten`)\n- `planstaende.projekt` (owner: intent `planstand-festhalten`)\n- `planstaende.zeitraum_von` (owner: intent `planstand-festhalten`)\n- `planstaende.zeitraum_bis` (owner: intent `planstand-festhalten`)\n- `planstaende.plan_stunden` (owner: intent `planstand-festhalten`)\n- `planstaende.plan_betrag` (owner: intent `planstand-festhalten`)\n- `rechnungen.status` (owner: tool `rechnungsstatus-setzen`)\n- `kunden.erfahrungsabweichung_tage` (owner: tool `erfahrungsabweichung-vorschlagen`)\n- `kunden.begruendung` (owner: tool `erfahrungsabweichung-vorschlagen`)\n"
+    },
+    {
+      "slug": "rechnung-erfassen",
+      "label": {
+        "de": "Rechnung und Zahlung erfassen",
+        "en": "Record invoice and payment"
+      },
+      "description": "Finance erfasst eine Rechnung zu einem Projekt und optional Zahlungseingänge; Teilzahlungen setzen den Status.",
+      "priority": "must",
+      "writes": [
+        {
+          "entity": "rechnungen",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "projekt": "picked",
+            "kunde": "picked",
+            "rechnungsnummer": "user",
+            "rechnungsdatum": "user",
+            "faelligkeitsdatum": "user",
+            "betrag": "user",
+            "waehrung": "user:from_pick:rechnungen.projekt.waehrung"
+          },
+          "multiple": false,
+          "needs": {},
+          "defaults": []
+        },
+        {
+          "entity": "zahlungseingaenge",
+          "op": "create",
+          "when": "optional",
+          "fields": {
+            "rechnung": "picked",
+            "zahlungsdatum": "user",
+            "betrag": "user",
+            "waehrung": "user:from_pick:rechnungen.waehrung"
+          },
+          "multiple": true,
+          "needs": {},
+          "defaults": []
+        }
+      ],
+      "required": [],
+      "brief": "# Flow `rechnung-erfassen` — Rechnung und Zahlung erfassen\nFinance erfasst eine Rechnung zu einem Projekt und optional Zahlungseingänge; Teilzahlungen setzen den Status.\n\n## Your hook — import it, never rebuild what it owns\n`import { useRechnungErfassenFlow } from '@/lib/journey/flows/RechnungErfassen';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: projekt, kunde, rechnung), `initial`, `messages`. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Projekt wählen, Kunde ergibt sich daraus\n2. Rechnungsdatum, Fälligkeit, Betrag und Währung eingeben\n3. Optional Zahlungseingänge mit Datum und Betrag erfassen\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `rechnungen`:\n    - `projekt`: from the record the user picks in this flow\n    - `kunde`: from the record the user picks in this flow\n    - `rechnungsnummer`: the user enters it (bind it through the layer: form.field/…)\n    - `rechnungsdatum`: the user enters it (bind it through the layer: form.field/…)\n    - `faelligkeitsdatum`: the user enters it (bind it through the layer: form.field/…)\n    - `betrag`: the user enters it (bind it through the layer: form.field/…)\n    - `waehrung`: prefilled from the picked record's `rechnungen.projekt.waehrung` by the hook (a path follows each reference), the user may change it — bind it, never set it yourself\n- creates `zahlungseingaenge` (only when the flow needs it) — SEVERAL per run: `flow.lists.zahlungseingaenge` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.zahlungseingaenge}>` on their own step; the plan creates one record per entry:\n    - `rechnung`: from the record the user picks in this flow\n    - `zahlungsdatum`: the user enters it (bind it through the layer: form.field/…)\n    - `betrag`: the user enters it (bind it through the layer: form.field/…)\n    - `waehrung`: prefilled from the picked record's `rechnungen.waehrung` by the hook (a path follows each reference), the user may change it — bind it, never set it yourself\n\n## Reads\n- `projekte` columns bezeichnung, kunde, waehrung\n\n## Checks BEFORE the write (block the submit with the message when they fail)\n- unique (field=`rechnungen.rechnungsnummer`) — message: „Diese Rechnungsnummer gibt es schon.“\n\n## Narrow these picks (the plan has no filter for them — J-3)\n- `rechnung` picks `rechnungen`, but the plan calls 'status' its status field: pass `where: { rechnung: r => … }` to the hook so the step offers only the records that belong here (the open ones, the ones of the picked parent) — never every record of every state\n\n## Success page\n- shows: `rechnungen.rechnungsnummer`, `rechnungen.betrag`, `rechnungen.status`\n\n## Never write these — another flow or a tool owns them\n- `buchungen.mitarbeiter` (owner: intent `buchung-anlegen`)\n- `buchungen.projekt` (owner: intent `buchung-anlegen`)\n- `buchungen.von` (owner: intent `buchung-anlegen`)\n- `buchungen.bis` (owner: intent `buchung-anlegen`)\n- `buchungen.gesamtstunden` (owner: intent `buchung-anlegen`)\n- `buchungen.verbindlichkeit` (owner: intent `buchung-anlegen`)\n- `buchungen.leistungsart` (owner: intent `buchung-anlegen`)\n- `buchungen.bemerkung` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.buchung` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.tag` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.stunden` (owner: intent `buchung-anlegen`)\n- `abwesenheiten.mitarbeiter` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.art` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.von` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.bis` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.stunden_pro_tag` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.bemerkung` (owner: intent `abwesenheit-erfassen`)\n- `planstaende.stichtag` (owner: intent `planstand-festhalten`)\n- `planstaende.bezeichnung` (owner: intent `planstand-festhalten`)\n- `planstaende.mitarbeiter` (owner: intent `planstand-festhalten`)\n- `planstaende.projekt` (owner: intent `planstand-festhalten`)\n- `planstaende.zeitraum_von` (owner: intent `planstand-festhalten`)\n- `planstaende.zeitraum_bis` (owner: intent `planstand-festhalten`)\n- `planstaende.plan_stunden` (owner: intent `planstand-festhalten`)\n- `planstaende.plan_betrag` (owner: intent `planstand-festhalten`)\n- `rechnungen.status` (owner: tool `rechnungsstatus-setzen`)\n- `kunden.erfahrungsabweichung_tage` (owner: tool `erfahrungsabweichung-vorschlagen`)\n- `kunden.begruendung` (owner: tool `erfahrungsabweichung-vorschlagen`)\n"
+    },
+    {
+      "slug": "planstand-festhalten",
+      "label": {
+        "de": "Planstand festhalten",
+        "en": "Freeze plan snapshot"
+      },
+      "description": "Finance hält den Plan zum Stichtag je Person und Projekt fest, damit spätere Umplanungen den Vergleich nicht verändern.",
+      "priority": "nice",
+      "writes": [
+        {
+          "entity": "planstaende",
+          "op": "create",
+          "when": "always",
+          "fields": {
+            "stichtag": "user",
+            "bezeichnung": "user",
+            "mitarbeiter": "picked",
+            "projekt": "picked",
+            "zeitraum_von": "user",
+            "zeitraum_bis": "user",
+            "plan_stunden": "derived:computed:Summe der festen Buchungsstunden der Person im Projekt und Zeitraum",
+            "plan_betrag": "derived:computed:Plan-Stunden mal gültiger Projektstundensatz"
+          },
+          "multiple": true,
+          "needs": {
+            "plan_stunden": [
+              "mitarbeiter",
+              "projekt",
+              "zeitraum_von",
+              "zeitraum_bis"
+            ],
+            "plan_betrag": [
+              "projekt",
+              "zeitraum_von",
+              "zeitraum_bis"
+            ]
+          },
+          "defaults": []
+        }
+      ],
+      "required": [
+        "planstaende.mitarbeiter",
+        "planstaende.projekt",
+        "planstaende.zeitraum_bis",
+        "planstaende.zeitraum_von"
+      ],
+      "brief": "# Flow `planstand-festhalten` — Planstand festhalten\nFinance hält den Plan zum Stichtag je Person und Projekt fest, damit spätere Umplanungen den Vergleich nicht verändern.\n\n## Your hook — import it, never rebuild what it owns\n`import { usePlanstandFesthaltenFlow } from '@/lib/journey/flows/PlanstandFesthalten';` — generated from the Schreibliste below. It OWNS the form(s), one record search per picked field (columns and filter from the plan) and the submit plan with every fixed and derived value. You compose: `flow.forms.<entity>` for <Bound>/<Field>, `{...flow.picks.<field>.select} {...flow.pick('<field>')}` (or `flow.pickMany` for a multi pick) for <EntitySelectStep>, `flow.validateStep(n)` in StepNav.onNext, `flow.submit` + `flow.formList` for SummaryStep/SuccessStep, `flow.reset()`; what the hook does not own reads through its door `flow.port` — availability `useOccupancy(flow.port, '<entity>', { resource })`, a count `useRecordCount(flow.port, …)` — never import servicePort next to the hook. Options: `steps` (field → step), `items` (how a hit reads, per pick: mitarbeiter, projekt), `initial`, `messages`, and `compute` — REQUIRED, the plan leaves these rules to you: plan_stunden, plan_betrag. The hook's docblock in .lane-context.md shows the exact call. Never import servicePort, useStepForm, useJourneySubmit, useRecordSearch or useDashboardData in this page — check-intents refuses a page that uses the hook and any of them.\n\n## Steps (in this order)\n1. Stichtag und Bezeichnung eingeben\n2. Person, Projekt und Zeitraum wählen\n3. Plan-Stunden, Plan-Betrag und Währung festhalten\n\n## Schreibliste — the ONLY writes this flow makes (the gate compares your plan steps with this list)\n- creates `planstaende` — SEVERAL per run: `flow.lists.planstaende` holds the entries (add/remove/edit), render the editor's fields inside `<ListEntries list={flow.lists.planstaende}>` on their own step; the plan creates one record per entry:\n    - `stichtag`: the user enters it (bind it through the layer: form.field/…)\n    - `bezeichnung`: the user enters it (bind it through the layer: form.field/…)\n    - `mitarbeiter`: from the record the user picks in this flow — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): intent `planstand-festhalten` → `plan_stunden` cannot be built without it\n    - `projekt`: from the record the user picks in this flow — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): intent `planstand-festhalten` → `plan_stunden`, intent `planstand-festhalten` → `plan_betrag` cannot be built without it\n    - `zeitraum_von`: the user enters it (bind it through the layer: form.field/…) — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): intent `planstand-festhalten` → `plan_stunden`, intent `planstand-festhalten` → `plan_betrag` cannot be built without it\n    - `zeitraum_bis`: the user enters it (bind it through the layer: form.field/…) — **REQUIRED in this flow** (mark it required and validate it before the step advances, whatever the app's base view says): intent `planstand-festhalten` → `plan_stunden`, intent `planstand-festhalten` → `plan_betrag` cannot be built without it\n    - `plan_stunden`: derived (computed)\n    - `plan_betrag`: derived (computed)\n\n## Reads\n- `mitarbeitende` columns vorname, nachname, team\n- `projekte` columns bezeichnung, kunde, waehrung, stundensatz\n\n## Success page\n- shows: `planstaende.stichtag`, `planstaende.plan_stunden`, `planstaende.plan_betrag`\n\n## Never write these — another flow or a tool owns them\n- `buchungen.mitarbeiter` (owner: intent `buchung-anlegen`)\n- `buchungen.projekt` (owner: intent `buchung-anlegen`)\n- `buchungen.von` (owner: intent `buchung-anlegen`)\n- `buchungen.bis` (owner: intent `buchung-anlegen`)\n- `buchungen.gesamtstunden` (owner: intent `buchung-anlegen`)\n- `buchungen.verbindlichkeit` (owner: intent `buchung-anlegen`)\n- `buchungen.leistungsart` (owner: intent `buchung-anlegen`)\n- `buchungen.bemerkung` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.buchung` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.tag` (owner: intent `buchung-anlegen`)\n- `tagesverteilung.stunden` (owner: intent `buchung-anlegen`)\n- `abwesenheiten.mitarbeiter` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.art` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.von` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.bis` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.stunden_pro_tag` (owner: intent `abwesenheit-erfassen`)\n- `abwesenheiten.bemerkung` (owner: intent `abwesenheit-erfassen`)\n- `rechnungen.projekt` (owner: intent `rechnung-erfassen`)\n- `rechnungen.kunde` (owner: intent `rechnung-erfassen`)\n- `rechnungen.rechnungsnummer` (owner: intent `rechnung-erfassen`)\n- `rechnungen.rechnungsdatum` (owner: intent `rechnung-erfassen`)\n- `rechnungen.faelligkeitsdatum` (owner: intent `rechnung-erfassen`)\n- `rechnungen.betrag` (owner: intent `rechnung-erfassen`)\n- `rechnungen.waehrung` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.rechnung` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.zahlungsdatum` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.betrag` (owner: intent `rechnung-erfassen`)\n- `zahlungseingaenge.waehrung` (owner: intent `rechnung-erfassen`)\n- `rechnungen.status` (owner: tool `rechnungsstatus-setzen`)\n- `kunden.erfahrungsabweichung_tage` (owner: tool `erfahrungsabweichung-vorschlagen`)\n- `kunden.begruendung` (owner: tool `erfahrungsabweichung-vorschlagen`)\n"
+    }
+  ],
+  "public_pages": [],
+  "tools": [
+    {
+      "id": "rechnungsstatus-setzen",
+      "purpose": "Setzt nach jedem neuen Zahlungseingang den Status der zugehörigen Rechnung: bezahlt, sobald die Summe aller Zahlungseingänge den Rechnungsbetrag erreicht, teilbezahlt bei einem Teilbetrag, sonst offen."
+    },
+    {
+      "id": "erfahrungsabweichung-vorschlagen",
+      "purpose": "Manuell vom Kunden aus gestartet: berechnet aus den bezahlten Rechnungen des Kunden (Zahlungsdatum des letzten Zahlungseingangs minus Fälligkeitsdatum) den Median der beobachteten Abweichungen in Tagen und trägt ihn als aktualisierten Erfahrungswert samt Fallzahl in der Begründung ein. Ohne beobachtete Fälle bleibt der Kunde unverändert."
+    }
+  ],
+  "covered_by_platform": [
+    {
+      "wish": "Stammdaten pflegen (Teams, Mitarbeitende, Kalender, Quoten, Abwesenheiten, Kunden, Projekte)",
+      "feature": "record_form"
+    },
+    {
+      "wish": "Jede Buchungsänderung bleibt mit Person, Zeitpunkt und geändertem Wert nachvollziehbar",
+      "feature": "record_history"
+    },
+    {
+      "wish": "Rechte je Rolle (Planner, Team Lead, GF, Finance, Admin)",
+      "feature": "user_roles"
+    },
+    {
+      "wish": "Deutsch- und englischsprachige Oberfläche",
+      "feature": "language_switch"
+    },
+    {
+      "wish": "Suchen und Filtern nach Team, Projekt, Kunde",
+      "feature": "search_filter"
+    },
+    {
+      "wish": "Bulk-Änderungen an Buchungen",
+      "feature": "bulk_edit"
+    }
+  ],
+  "ownership": {
+    "buchungen": {
+      "mitarbeiter": "intent:buchung-aendern",
+      "projekt": "intent:buchung-aendern",
+      "von": "intent:buchung-aendern",
+      "bis": "intent:buchung-aendern",
+      "gesamtstunden": "intent:buchung-aendern",
+      "verbindlichkeit": "intent:buchung-aendern",
+      "leistungsart": "intent:buchung-anlegen",
+      "bemerkung": "intent:buchung-anlegen"
+    },
+    "tagesverteilung": {
+      "buchung": "intent:buchung-anlegen",
+      "tag": "intent:buchung-aendern",
+      "stunden": "intent:buchung-aendern"
+    },
+    "abwesenheiten": {
+      "mitarbeiter": "intent:abwesenheit-erfassen",
+      "art": "intent:abwesenheit-erfassen",
+      "von": "intent:abwesenheit-erfassen",
+      "bis": "intent:abwesenheit-erfassen",
+      "stunden_pro_tag": "intent:abwesenheit-erfassen",
+      "bemerkung": "intent:abwesenheit-erfassen"
+    },
+    "rechnungen": {
+      "projekt": "intent:rechnung-erfassen",
+      "kunde": "intent:rechnung-erfassen",
+      "rechnungsnummer": "intent:rechnung-erfassen",
+      "rechnungsdatum": "intent:rechnung-erfassen",
+      "faelligkeitsdatum": "intent:rechnung-erfassen",
+      "betrag": "intent:rechnung-erfassen",
+      "waehrung": "intent:rechnung-erfassen",
+      "status": "tool:rechnungsstatus-setzen"
+    },
+    "zahlungseingaenge": {
+      "rechnung": "intent:rechnung-erfassen",
+      "zahlungsdatum": "intent:rechnung-erfassen",
+      "betrag": "intent:rechnung-erfassen",
+      "waehrung": "intent:rechnung-erfassen"
+    },
+    "planstaende": {
+      "stichtag": "intent:planstand-festhalten",
+      "bezeichnung": "intent:planstand-festhalten",
+      "mitarbeiter": "intent:planstand-festhalten",
+      "projekt": "intent:planstand-festhalten",
+      "zeitraum_von": "intent:planstand-festhalten",
+      "zeitraum_bis": "intent:planstand-festhalten",
+      "plan_stunden": "intent:planstand-festhalten",
+      "plan_betrag": "intent:planstand-festhalten"
+    },
+    "kunden": {
+      "erfahrungsabweichung_tage": "tool:erfahrungsabweichung-vorschlagen",
+      "begruendung": "tool:erfahrungsabweichung-vorschlagen"
+    }
+  },
+  "dashboard": {
+    "focus": [
+      "Plantafel: Matrix Mitarbeitende nach Team gruppiert mit Erfahrungsstufe, Zeitspalten (13 Wochen, Tag/Woche/Monat, Heute), Auslastung in Prozent und buchbare Stunden je Zelle",
+      "Filter: Suche, Team, Erfahrungsstufe, Nur mit Konflikt, Unter 50 %, Vorläufige einrechnen",
+      "Farblegende nach Auslastungsklassen und Abwesenheit grau",
+      "Konflikte: offene Liste aus Überschreitung, Abwesenheit und Einsatz außerhalb der Projektlaufzeit",
+      "Forecast für Finance: Leistungswert, Rechnungen und erwartete Zahlungseingänge je Woche oder Monat",
+      "Übersicht: freie Projektstunden, Engpässe und vorläufige Buchungen im Zeitraum, Anzeige Noch keine Ist-Daten"
+    ],
+    "hints": [
+      "Kennzahlen werden beim Lesen berechnet, nicht von Werkzeugen geschrieben",
+      "Finanzkennzahlen nur für berechtigte Rollen",
+      "Die Kennzahl heißt Zahlungseingänge aus Projekten, nicht Liquidität",
+      "Auslastung = 100 × (Kundenprojektstunden + interne Planstunden) / verfügbare Arbeitsstunden"
+    ],
+    "views": [],
+    "writes": [],
+    "wishes": []
+  }
+}

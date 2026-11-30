@@ -1,0 +1,117 @@
+{
+  "TeamsDialog.tsx": {
+    "team_name": "z. B. Montageteam Nord",
+    "beschreibung": "Aufgaben und Besonderheiten des Teams"
+  },
+  "MitarbeitendeDialog.tsx": {
+    "vorname": "z. B. Anna",
+    "nachname": "z. B. Schneider",
+    "email": "z. B. anna@firma.de",
+    "team": "Welches Team?",
+    "rolle": "z. B. Planner, Finance",
+    "eintrittsdatum": "Wann ist der Eintritt?"
+  },
+  "ArbeitszeitkalenderDialog.tsx": {
+    "mitarbeiter": "Welcher Mitarbeiter?",
+    "gueltig_ab": "Ab wann gilt der Kalender?",
+    "wochenstunden": "z. B. 40",
+    "stunden_montag": "z. B. 8",
+    "stunden_dienstag": "z. B. 8",
+    "stunden_mittwoch": "z. B. 8",
+    "stunden_donnerstag": "z. B. 8",
+    "stunden_freitag": "z. B. 8",
+    "stunden_samstag": "z. B. 0",
+    "stunden_sonntag": "z. B. 0"
+  },
+  "ProjektquotenDialog.tsx": {
+    "mitarbeiter": "Welche Person?",
+    "quote_prozent": "z. B. 50",
+    "gueltig_von": "Ab wann gilt die Quote?",
+    "gueltig_bis": "Bis wann gilt die Quote?"
+  },
+  "AbwesenheitenDialog.tsx": {
+    "mitarbeiter": "Welcher Mitarbeiter?",
+    "von": "Wann beginnt die Abwesenheit?",
+    "bis": "Wann endet sie?",
+    "stunden_pro_tag": "z. B. 4",
+    "bemerkung": "Weitere Hinweise zur Abwesenheit"
+  },
+  "FeiertageDialog.tsx": {
+    "datum": "Wann ist der Feiertag?",
+    "bezeichnung": "z. B. Tag der Arbeit",
+    "region": "z. B. Bayern"
+  },
+  "KundenDialog.tsx": {
+    "firmenname": "z. B. Müller Logistik GmbH",
+    "ansprech_vorname": "z. B. Anna",
+    "ansprech_nachname": "z. B. Schmidt",
+    "email": "z. B. anna@mueller.de",
+    "zahlungsziel_tage": "z. B. 30",
+    "erfahrungsabweichung_tage": "z. B. -3 oder 5",
+    "begruendung": "Warum weicht die Zahlung ab?",
+    "waehrung": "z. B. EUR"
+  },
+  "ProjekteDialog.tsx": {
+    "bezeichnung": "z. B. Website-Relaunch 2026",
+    "kunde": "Welcher Kunde?",
+    "laufzeit_von": "Wann startet das Projekt?",
+    "laufzeit_bis": "Wann endet das Projekt?",
+    "waehrung": "z. B. EUR",
+    "stundensatz": "z. B. 95",
+    "satz_gueltig_ab": "Ab wann gilt der Satz?",
+    "zahlungsziel_tage": "z. B. 30",
+    "erfahrungsabweichung_tage": "z. B. -3"
+  },
+  "WechselkurseDialog.tsx": {
+    "von_waehrung": "z. B. USD",
+    "berichtswaehrung": "z. B. EUR",
+    "kurs": "z. B. 1,0850",
+    "stichtag": "Für welchen Tag gilt der Kurs?",
+    "gueltig_ab": "Ab wann ist er gültig?"
+  },
+  "BuchungenDialog.tsx": {
+    "mitarbeiter": "Welcher Mitarbeiter?",
+    "projekt": "Welches Projekt?",
+    "von": "Wann beginnt die Buchung?",
+    "bis": "Wann endet die Buchung?",
+    "gesamtstunden": "z. B. 40",
+    "bemerkung": "Hinweise zur Buchung"
+  },
+  "TagesverteilungDialog.tsx": {
+    "buchung": "Welche Buchung?",
+    "tag": "Für welchen Tag?",
+    "stunden": "z. B. 6,5"
+  },
+  "RechnungenDialog.tsx": {
+    "projekt": "Welches Projekt?",
+    "kunde": "Welcher Kunde?",
+    "rechnungsnummer": "z. B. RE-2026-001",
+    "rechnungsdatum": "Wann wurde sie gestellt?",
+    "faelligkeitsdatum": "Bis wann ist sie fällig?",
+    "betrag": "z. B. 1500",
+    "waehrung": "z. B. EUR"
+  },
+  "ZahlungseingaengeDialog.tsx": {
+    "rechnung": "Welche Rechnung?",
+    "zahlungsdatum": "Wann kam die Zahlung?",
+    "betrag": "z. B. 1250,00",
+    "waehrung": "z. B. EUR"
+  },
+  "IstLeistungenDialog.tsx": {
+    "mitarbeiter": "Welcher Mitarbeiter?",
+    "projekt": "Welches Projekt?",
+    "leistungsdatum": "Wann wurde geleistet?",
+    "ist_stunden": "z. B. 7.5"
+  },
+  "PlanstaendeDialog.tsx": {
+    "stichtag": "Welcher Stichtag gilt?",
+    "bezeichnung": "z. B. Plan Q1 2026",
+    "mitarbeiter": "Welcher Mitarbeiter?",
+    "projekt": "Welches Projekt?",
+    "zeitraum_von": "Wann beginnt der Zeitraum?",
+    "zeitraum_bis": "Wann endet der Zeitraum?",
+    "plan_stunden": "z. B. 120",
+    "plan_betrag": "z. B. 9600",
+    "waehrung": "z. B. EUR"
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "entities": {
+    "Teams": {
+      "placeholders_set": 2,
+      "defaults_keys": [],
+      "computed_keys": [],
+      "reason": "Teams is pure master data with only a name and a description, so there is no numeric chain and no formula or default."
+    },
+    "Mitarbeitende": {
+      "placeholders_set": 6,
+      "defaults_keys": [
+        "eintrittsdatum",
+        "aktiv"
+      ],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne numerische Felder, daher keine Formeln."
+    },
+    "Arbeitszeitkalender": {
+      "placeholders_set": 10,
+      "defaults_keys": [
+        "gueltig_ab"
+      ],
+      "computed_keys": [
+        "wochenstunden"
+      ],
+      "reason": "Wochenstunden ist die Summe der sieben Tagesstunden; Tageswerte sind auf 24 Stunden begrenzt."
+    },
+    "Projektquoten": {
+      "placeholders_set": 4,
+      "defaults_keys": [
+        "gueltig_von"
+      ],
+      "computed_keys": [
+        "_projektquote_dauer_tage"
+      ],
+      "reason": "Das Datumspaar gueltig_von/gueltig_bis ergibt die Gültigkeitsdauer in Tagen als virtuelles Feld; es gibt keine Preisspalte, daher keine weitere Formel, und die Quote ist auf 100 Prozent begrenzt."
+    },
+    "Abwesenheiten": {
+      "placeholders_set": 5,
+      "defaults_keys": [
+        "von",
+        "bis"
+      ],
+      "computed_keys": [
+        "_abwesenheit_dauer_tage"
+      ],
+      "reason": "Das Datumspaar von/bis ergibt als virtuelles Feld die Dauer in Tagen; es gibt keine Preisspalte und kein echtes Dauerfeld."
+    },
+    "Feiertage": {
+      "placeholders_set": 3,
+      "defaults_keys": [
+        "datum"
+      ],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten ohne numerische Felder, daher keine Formeln."
+    },
+    "Kunden": {
+      "placeholders_set": 8,
+      "defaults_keys": [
+        "zahlungsziel_tage",
+        "waehrung"
+      ],
+      "computed_keys": [
+        "_effektives_zahlungsziel_tage"
+      ],
+      "reason": "Das effektive Zahlungsziel ergibt sich als Zahlungsziel plus Erfahrungsabweichung, die negativ sein darf."
+    },
+    "Projekte": {
+      "placeholders_set": 9,
+      "defaults_keys": [
+        "projektart",
+        "laufzeit_von",
+        "satz_gueltig_ab",
+        "waehrung"
+      ],
+      "computed_keys": [
+        "_projekt_dauer_tage",
+        "zahlungsziel_tage",
+        "erfahrungsabweichung_tage"
+      ],
+      "reason": "Laufzeit von/bis ergibt eine Dauer im virtuellen Feld, Zahlungsziel und Erfahrungsabweichung werden per applookup vom Kunden vorbelegt; Erfahrungsabweichung darf negativ sein."
+    },
+    "Wechselkurse": {
+      "placeholders_set": 5,
+      "defaults_keys": [
+        "stichtag",
+        "gueltig_ab"
+      ],
+      "computed_keys": [],
+      "reason": "Reine Stammdaten mit einem Kurswert ohne Rechenkette, daher keine Formeln."
+    },
+    "Buchungen": {
+      "placeholders_set": 6,
+      "defaults_keys": [
+        "von",
+        "bis",
+        "verbindlichkeit"
+      ],
+      "computed_keys": [
+        "_buchung_dauer_tage"
+      ],
+      "reason": "Von/bis bilden ein Datumspaar, daher eine Dauer in Tagen als virtuelles Feld; Gesamtstunden bleibt Eingabe, da keine Stunden pro Tag bekannt sind und die Berechnung eine Fallunterscheidung bräuchte."
+    },
+    "Tagesverteilung": {
+      "placeholders_set": 3,
+      "defaults_keys": [
+        "tag"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formel, da Stunden pro Tag manuell erfasst werden und kein Datumspaar oder Preis per Lookup vorliegt; Gesamtstunden der Buchung allein ergeben keine sinnvolle Berechnung ohne Fallunterscheidung."
+    },
+    "Rechnungen": {
+      "placeholders_set": 7,
+      "defaults_keys": [
+        "rechnungsdatum",
+        "faelligkeitsdatum",
+        "waehrung",
+        "status"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formel, da der Betrag nicht aus Stundensatz und Menge berechenbar ist (keine Stundenangabe) und das Fälligkeitsdatum ein Datum ist, das nicht berechnet werden darf."
+    },
+    "Zahlungseingänge": {
+      "placeholders_set": 4,
+      "defaults_keys": [
+        "zahlungsdatum",
+        "waehrung"
+      ],
+      "computed_keys": [],
+      "reason": "Keine Formel, da der Zahlungsbetrag eine freie Eingabe ist (Teilzahlungen möglich) und keine Menge oder Dauer vorliegt, mit der der Rechnungsbetrag multipliziert werden könnte."
+    },
+    "Ist-Leistungen": {
+      "placeholders_set": 4,
+      "defaults_keys": [
+        "leistungsdatum",
+        "meldestatus"
+      ],
+      "computed_keys": [
+        "_leistung_betrag"
+      ],
+      "reason": "Der Betrag ergibt sich aus Ist-Stunden mal Verrechnungssatz des Projekts per applookup; Datum und Status haben naheliegende Startwerte."
+    },
+    "Planstände": {
+      "placeholders_set": 9,
+      "defaults_keys": [
+        "stichtag",
+        "zeitraum_von",
+        "zeitraum_bis",
+        "waehrung"
+      ],
+      "computed_keys": [
+        "plan_betrag",
+        "_planstand_dauer_tage"
+      ],
+      "reason": "Plan-Betrag ergibt sich aus Plan-Stunden mal Verrechnungssatz des Projekts, und der Zeitraum von/bis liefert eine Dauer in Tagen für die Zusammenfassung."
+    }
+  }
+}

@@ -1,0 +1,56 @@
+Disposition und Forecast für IT-Serviceunternehmen
+
+Erstelle eine deutsch- und englischsprachige Anwendung namens „Dispo“ für IT-Serviceunternehmen, die Mitarbeitende auf Kundenprojekte verteilen und aus dem Einsatzplan ihre voraussichtlichen Zahlungseingänge ableiten. Disposition, Teamleitung, Geschäftsführung und Finance arbeiten auf demselben Datenbestand. Die Anwendung muss schon mit reinen Plandaten nutzbar sein. Der Soll-Ist-Abgleich lässt sich später zuschalten.
+
+1. Die Plantafel ist der zentrale Arbeitsplatz
+
+Eine Disponentin erhält eine Anfrage über 16 Stunden für die kommende Woche. Sie öffnet die Plantafel, filtert nach Team und Erfahrungsstufe und sieht je Person die noch buchbaren Projektstunden. Sie klappt die Zeile einer verfügbaren Person auf, prüft deren Projekte und trägt die Anfrage als vorläufige Buchung ein. Vor dem Speichern sieht sie, wie sich Auslastung und Reststunden verändern. Sobald der Kunde zusagt, stellt sie dieselbe Buchung auf „fest“. Die Plantafel des Team Leads, die Konfliktliste und der Forecast aktualisieren sich aus dieser Änderung.
+
+Baue oben eine dunkle Navigationsleiste mit „Übersicht“, „Plantafel“, „Konflikte“, „Forecast“ und „Stammdaten“. Rechts stehen die angemeldete Person mit Rolle, „Einstellungen“ und „Abmelden“. Zeige den Stand der Ist-Daten. Die Übersicht fasst für den gewählten Zeitraum freie Projektstunden, Engpässe und vorläufige Buchungen zusammen. Finanzkennzahlen erscheinen für berechtigte Rollen. Ein Klick auf eine Kennzahl öffnet die passenden Details.
+
+Zeige die Plantafel als kompakte Matrix. Links stehen die Mitarbeitenden, gruppiert nach Teams, mit Erfahrungsstufe und gegebenenfalls der Anzahl ihrer Konflikte. Rechts folgen die Zeitspalten. In der Wochenansicht zeigt jede Spalte die ISO-Kalenderwoche und das Datum des Montags. Zeige standardmäßig 13 Wochen, auch über den Jahreswechsel. Biete „Tag“, „Woche“, „Monat“, Pfeile zum Blättern und „Heute“ an. Beim Wechsel der Ansicht bleiben Buchungen und Stundensummen konsistent.
+
+Über der Matrix stehen Zeitraum, Summe der noch buchbaren Stunden, Anzahl der Konflikte und Anzahl vorläufiger Buchungen im gewählten Ausschnitt. Die Zahl am Menüpunkt „Konflikte“ zählt alle für die Person sichtbaren offenen Konflikte. Beschrifte den jeweiligen Zählbereich. Die Plantafel hat eine gemeinsame Suche für Mitarbeitende, Projekte und Kunden, Auswahlfelder für Team und Level sowie „Nur mit Konflikt“, „Unter 50 %“, „Vorläufige einrechnen“ und „Anwenden“.
+
+Jede Personenzelle zeigt groß die Auslastung in Prozent und darunter die noch buchbaren Projektstunden. Negative Stunden erhalten ein sichtbares Minus und eine Hervorhebung, auch wenn die Auslastung grün ist. Die anklickbare Farblegende filtert nach unter 50 %, 50–54 %, 55–60 %, 61–69 %, 70–100 %, über 100 % und abwesend. Verwende die angezeigten ganzzahligen Prozentwerte für die Klasseneinteilung. Stelle eine rechnerische Überbuchung über 100 % auch dann eindeutig dar, wenn die Rundung sie verdecken würde. Zeige Abwesenheit grau mit eigenem Text oder Symbol.
+
+Beim Aufklappen einer Person erscheinen ihre Projektzeilen mit Kunde, Projekt und gebuchten Stunden je Periode. Kennzeichne feste und vorläufige Buchungen, interne Einsätze und Zeiträume außerhalb der Projektlaufzeit unterschiedlich. Ein Klick auf eine Zeit-Zelle öffnet die zugehörigen Buchungen und ihre Berechnung. Berechtigte Personen können dort mit vorbelegter Person und Periode buchen, Stunden oder Zeitraum ändern, eine Buchung teilen, einer anderen Person zuweisen oder stornieren. Mehrtägige Buchungen verteilen ein eingegebenes Gesamtkontingent auf die verfügbaren Arbeitstage. Die Tagesverteilung bleibt einsehbar und änderbar.
+
+2. Auslastung und buchbare Projektstunden getrennt berechnen
+
+Verwende als einstellbare Startregel zwei Kapazitätsgrößen. Die verfügbare Arbeitszeit ergibt sich aus dem persönlichen Arbeitszeitkalender abzüglich Feiertagen und Abwesenheiten. Die für Kundenprojekte vorgesehene Kapazität ist der dafür verfügbare Anteil dieser Arbeitszeit. Hinterlege dafür je Person eine gültige Projektquote mit Gültigkeitszeitraum. Berücksichtige Teilzeit und individuelle Arbeitstage.
+
+Auslastung in Prozent = 100 × (Kundenprojektstunden + interne Planstunden) / verfügbare Arbeitsstunden.
+Restliche Projektstunden = Minimum aus (Projektkapazität − Kundenprojektstunden) und (verfügbare Arbeitsstunden − Kundenprojektstunden − interne Planstunden).
+
+Interne Einsätze belegen Arbeitszeit und erzeugen keinen Kundenumsatz. Mit „Vorläufige einrechnen“ kommen die entsprechenden Stunden zu den festen hinzu. Beim Bestätigen wechselt der Status derselben Buchung. Abwesenheiten, die auf denselben Feiertag fallen, mindern die Kapazität nur einmal. Hat jemand im gesamten Zeitraum keine verfügbare Arbeitszeit, zeige den Grund. Bereits vorhandene Buchungen bleiben sichtbar und lösen einen Konflikt aus.
+
+Berechne Wochen- und Monatsprozente aus der Summe der gebuchten Stunden und der Summe der verfügbaren Stunden. Summiere positive Reststunden je Person und Arbeitstag zur Kennzahl „frei“. Weise Überbuchungen separat aus. Erkläre im Zellendetail die Bezugsgrößen, die einbezogenen Buchungen und die Rundung.
+
+3. Konflikte bis zur Ursache verfolgen
+
+Erkenne auf Tagesebene überschrittene Arbeits- oder Projektkapazität, Buchungen während einer Abwesenheit sowie Einsätze außerhalb der Projektlaufzeit. Eine kleine Tagesüberschreitung bleibt auch dann sichtbar, wenn die Wochensumme unauffällig ist. Zeige je Konflikt Person, Projekt soweit zuordenbar, Zeitraum, Ursache, betreffende Stunden und Buchungsstatus. Plane mit festen Buchungen als Grundansicht. Bei zugeschalteten vorläufigen Buchungen kennzeichne zusätzlich entstehende Konflikte als solche.
+
+Ein Klick führt zur betroffenen Buchung in der Plantafel. Dort kann die berechtigte Person den Einsatz verschieben, umverteilen oder reduzieren. Prüfe anschließend erneut und entferne behobene Konflikte aus der offenen Liste. Prüfe bei zeitgleichen Änderungen auch Buchungen anderer Teammitglieder. Zeige konkurrierende Änderungen am selben Datensatz vor dem Überschreiben an.
+
+4. Vom geplanten Einsatz zum erwarteten Zahlungseingang
+
+Finance sieht je Woche oder Monat, mit welchem Leistungswert, welchem Rechnungsbetrag und mit welchen Zahlungseingängen zu rechnen ist. Ein Klick auf einen Betrag schlüsselt ihn nach Kunde, Projekt und zugrunde liegenden Buchungen auf. Vorläufige Aufträge lassen sich als eigenes Szenario hinzuschalten. Zeige den Mehrbetrag gegenüber den festen Buchungen.
+
+Verwende für den ersten Ausbau folgendes Abrechnungsmodell. Bewertete Leistung = abrechenbare Planstunden × zum Leistungsdatum gültiger Projektstundensatz. Bündele die Leistungen nach vereinbartem Rechnungsrhythmus, standardmäßig monatlich zum Monatsende. Das erwartete Zahlungsdatum ergibt sich aus geplantem Rechnungsdatum plus vertraglichem Zahlungsziel in Kalendertagen plus kundenspezifischer Erfahrungsabweichung. Die Abweichung darf bei früher Zahlung negativ sein. Zeige Vertragsfälligkeit und erwarteten Eingang getrennt. Finance kann den Erfahrungswert in Tagen mit Begründung hinterlegen. Liegen tatsächliche Fälligkeiten und Zahlungseingänge vor, schlage den Median der beobachteten Abweichungen samt Fallzahl als aktualisierten Erfahrungswert vor. Ohne Erfahrungswert verwende das vertragliche Zahlungsziel und kennzeichne diese Annahme.
+
+Erfasse Stundensätze, Rechnungsbeträge und Zahlungseingänge in ihrer Originalwährung. Zeige zusätzlich die Berichtswährung des Unternehmens, den verwendeten Wechselkurs und dessen Stichtag. Fehlende Kurse oder Sätze kennzeichnen den Betrag als unvollständig. Zeige die betroffenen Positionen in der Aufschlüsselung. Beim Vorliegen einer Rechnung ersetzt ihr offener Betrag die zugehörige Rechnungsprognose. Tatsächliche Teilzahlungen reduzieren den offenen Betrag. Bezahlte Leistungen dürfen im künftigen Zahlungseingang kein zweites Mal erscheinen.
+
+Der hier rekonstruierbare Teil der Cashflow-Projektion betrifft die Zahlungseingänge aus Projekten. Bezeichne die Kennzahl entsprechend. Für einen vollständigen Liquiditätsstand wären zusätzlich Anfangsbestand und Auszahlungen erforderlich.
+
+5. Planungsgenauigkeit optional messen
+
+Bei aktivem Soll-Ist-Abgleich kann Finance einen Planstand zum Stichtag festhalten. Erfasse tatsächliche Leistungsstunden je Person, Projekt und Leistungsdatum sowie optional Rechnungen und Zahlungen mit Betrag, Datum, Währung und Zuordnung. Vergleiche für dieselbe Periode den eingefrorenen Plan mit den Ist-Werten. Zeige Stundenabweichung, Betragsabweichung und Abweichung des Zahlungsdatums in Tagen. Spätere Umplanungen dürfen ältere Vergleichswerte nicht rückwirkend verändern. Unterscheide ausstehende Ist-Daten, bestätigte Nullwerte und vollständig gemeldete Perioden. Ohne Ist-Daten bleibt die Disposition nutzbar und die Oberfläche zeigt „Noch keine Ist-Daten“.
+
+6. Stammdaten, Rechte und gemeinsames Arbeiten
+
+Pflege Teams, Mitarbeitende, Erfahrungsstufen, Arbeitszeitkalender, Projektquoten, Abwesenheiten, Kunden und Projekte. Ein Projekt gehört zu einem Kunden und trägt Laufzeit, Währung, Verrechnungssatz und Abrechnungskonditionen. Interne Vorhaben können ohne Kunden geführt werden. Eine Buchung verbindet Person, Projekt, Zeitraum, Stunden, Verbindlichkeit und Leistungsart. Hinterlege Zahlungsziel und Erfahrungsabweichung beim Kunden mit überschreibbaren Konditionen je Projekt. Änderungen an Kalendern, Quoten, Konditionen und Kursen haben ein Gültigkeitsdatum.
+
+Verwende folgende anpassbare Startrechte. Planner disponieren die zugewiesenen Teams und bearbeiten deren Konflikte. Team Leads planen und prüfen ihr eigenes Team. Die Geschäftsführung (GF) liest die unternehmensweiten Kapazitäts- und Finanzübersichten. Finance darf die Plantafel lesen und pflegt Konditionen, Kurse, Rechnungen, Zahlungseingänge und Ist-Daten. Admin verwaltet Nutzer, Rollen, Teamzuordnungen und Einstellungen. Prüfe Rechte für jede Ansicht, Berechnung und Änderung auf dem Server. Schütze Finanzdetails auch beim Aufklappen einer Buchung. Wird die Anwendung in zwei Unternehmen eingesetzt, erhält jedes einen getrennten Daten- und Zugriffsbereich.
+
+Nutze die Sicherheitsfunktionen der Betriebsumgebung für Zwei-Faktor-Authentifizierung und Verschlüsselung bei Übertragung und Speicherung. Die persönliche Spracheinstellung steuert Oberfläche, Datums-, Zahlen- und Währungsdarstellung. Gespeicherte Änderungen werden anderen berechtigten Nutzern in geöffneten Ansichten in Echtzeit angezeigt. Jede Buchungsänderung bleibt mit Person, Zeitpunkt und geändertem Wert nachvollziehbar.
